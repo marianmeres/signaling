@@ -16,10 +16,10 @@ handle any actual media or data - just passes messages between peers until they 
 a direct connection.
 
 ```
-┌─────────┐                                      ┌─────────┐
-│ Peer A  │                                      │ Peer B  │
-└────┬────┘                                      └────┬────┘
-     │                                                │
+┌─────────┐                                     ┌─────────┐
+│ Peer A  │                                     │ Peer B  │
+└────┬────┘                                     └────┬────┘
+     │                                               │
      │  1. Connect to signaling server               │
      │────────────────┐                              │
      │                ▼                              │
@@ -28,7 +28,7 @@ a direct connection.
      │         │   Server    │                       │
      │         └──────┬──────┘                       │
      │                │                              │
-     │◄───────────────┤  3. Exchange SDP & ICE      │
+     │◄───────────────┤  3. Exchange SDP & ICE       │
      │                ├─────────────────────────────►│
      │                │                              │
      │◄───────────────┴─────────────────────────────►│

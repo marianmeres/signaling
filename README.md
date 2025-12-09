@@ -71,10 +71,10 @@ import { createSignaling } from "jsr:@marianmeres/signaling";
 
 ```bash
 # Run directly from JSR
-deno run --allow-net jsr:@marianmeres/signaling/server
+deno run -A jsr:@marianmeres/signaling/server
 
 # Or with options
-deno run --allow-net jsr:@marianmeres/signaling/server --port 3000 --debug
+deno run -A jsr:@marianmeres/signaling/server --port 3000 --debug
 ```
 
 ### Option 2: Clone and run locally
@@ -205,7 +205,7 @@ class SignalingClient {
 }
 ```
 
-## Full WebRTC Example with @marianmeres/webrtc
+## Full WebRTC Example
 
 Here's a complete example using the `WebRtcManager` for proper state management:
 
@@ -359,12 +359,7 @@ messages over WebRTC, using this signaling server for connection establishment.
    deno task server
    ```
 
-2. Serve the example files (in another terminal):
-   ```bash
-   deno run --allow-net --allow-read https://deno.land/std/http/file_server.ts example/
-   ```
-
-3. Open http://localhost:4507/ in your browser
+2. Open http://localhost:9090/signal/example (or another port if default taken) in your browser
 
 You'll see two chat windows side by side (Alice and Bob). Once both connect to the
 signaling server, they establish a direct WebRTC data channel and can exchange messages.

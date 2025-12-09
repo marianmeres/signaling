@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Bob</title>
+		<link rel="stylesheet" href="peer.css" />
+	</head>
+	<body>
+		<h1>Bob</h1>
+		<div class="status" id="status">Not connected</div>
+		<button id="connectBtn">Connect</button>
+		<div class="log" id="log"></div>
+		<div class="input-row">
+			<input
+				type="text"
+				id="message"
+				placeholder="Type a message..."
+				disabled
+			/>
+			<button id="send" disabled>Send</button>
+		</div>
+		<div class="beep-row">
+			<button id="beep440" disabled>Beep 440Hz</button>
+			<button id="beep880" disabled>Beep 880Hz</button>
+		</div>
+		<audio id="remoteAudio" autoplay></audio>
+
+		<script type="module">
+			import { Peer } from "./peer.js";
+			import { SIGNALING_URL, ROOM_ID } from "./config.js";
+
+			const PEER_ID = "bob";
+
+			const logEl = document.getElementById("log");
+			const statusEl = document.getElementById("status");
+			const messageEl = document.getElementById("message");
+			const sendBtn = document.getElementById("send");
+			const beep440Btn = document.getElementById("beep440");
+			const beep880Btn = document.getElementById("beep880");
+			const remoteAudio = document.getElementById("remoteAudio");
+			const connectBtn = document.getElementById("connectBtn");
+
+			function addLog(text, type = "system") {
+				const div = document.createElement("div");
+				div.className = type;
+				div.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+				logEl.appendChild(div);
+				logEl.scrollTop = logEl.scrollHeight;
+			}
+
+			function setConnected(connected) {
+				statusEl.textContent = connected
+					? "Connected to Alice"
+					: "Waiting for connection...";
+				statusEl.className = connected ? "status connected" : "status";
+				messageEl.disabled = !connected;
+				sendBtn.disabled = !connected;
+				beep440Btn.disabled = !connected;
+				beep880Btn.disabled = !connected;
+			}
+
+			const peer = new Peer({
+				peerId: PEER_ID,
+				roomId: ROOM_ID,
+				signalingUrl: SIGNALING_URL,
+				onMessage: (msg) => addLog(`Alice: ${msg}`, "received"),
+				onStateChange: (state) => {
+					if (state === "channel-open") {
+						setConnected(true);
+					} else if (state === "disconnected") {
+						setConnected(false);
+					}
+				},
+				onRemoteStream: (stream) => {
+					remoteAudio.srcObject = stream;
+					remoteAudio.play().catch(() => {});
+				},
+				onBeep: (frequency) => {
+					addLog(`Playing ${frequency}Hz beep from Alice`, "received");
+					// Try to play audio on beep notification (user interaction context)
+					remoteAudio.play().catch(() => {});
+				},
+			});
+
+			sendBtn.addEventListener("click", () => {
+				const msg = messageEl.value.trim();
+				if (msg && peer.sendMessage(msg)) {
+					addLog(`You: ${msg}`, "sent");
+					messageEl.value = "";
+				}
+			});
+
+			messageEl.addEventListener("keypress", (e) => {
+				if (e.key === "Enter") sendBtn.click();
+			});
+
+			beep440Btn.addEventListener("click", () => {
+				if (peer.sendBeep(440)) {
+					addLog("Sent 440Hz beep to Alice", "sent");
+				}
+			});
+
+			beep880Btn.addEventListener("click", () => {
+				if (peer.sendBeep(880)) {
+					addLog("Sent 880Hz beep to Alice", "sent");
+				}
+			});
+
+			// Connect button - user click provides gesture for audio
+			connectBtn.addEventListener("click", () => {
+				connectBtn.disabled = true;
+				statusEl.textContent = "Connecting...";
+				peer.connect().catch((e) =>
+					addLog(`Connection failed: ${e}`, "system")
+				);
+			});
+		</script>
+	</body>
+</html>

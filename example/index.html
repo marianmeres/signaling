@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>WebRTC Signaling Example</title>
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+		html, body { height: 100%; font-family: system-ui, sans-serif; }
+		.container { display: flex; height: 100%; }
+		.container > iframe { flex: 1; border: none; border-right: 1px solid #ccc; }
+		.container > iframe:last-child { border-right: none; }
+	</style>
+</head>
+<body>
+	<div class="container">
+		<iframe src="peer1.html"></iframe>
+		<iframe src="peer2.html"></iframe>
+	</div>
+</body>
+</html>

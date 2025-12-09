@@ -1,4 +1,10 @@
-import { demino, type Demino, cors } from "@marianmeres/demino";
+import {
+	demino,
+	type Demino,
+	cors,
+	createDeminoClog,
+} from "@marianmeres/demino";
+import { createClog } from "@marianmeres/clog";
 
 /**
  * Signal message types for WebRTC signaling
@@ -206,7 +212,12 @@ function notifyPeers(
 export function createSignaling(options: SignalingOptions = {}): Demino {
 	const opts: ResolvedOptions = { ...DEFAULT_OPTIONS, ...options };
 
-	const app = demino(opts.mountPath);
+	const app = demino(opts.mountPath, undefined, {
+		// with access logging
+		// logger: createDeminoClog("signaling", { color: "tomato" }),
+		// without access logging
+		logger: createClog("signaling", { color: "tomato" }),
+	});
 
 	// Enable CORS if requested
 	if (opts.cors) {
@@ -235,7 +246,7 @@ export function createSignaling(options: SignalingOptions = {}): Demino {
 
 		// Create debug logger from context (capture for use in SSE callbacks)
 		const log: DebugLogger | undefined = opts.debug
-			? (msg: string) => ctx.getLogger()?.debug?.(`[signaling] ${msg}`)
+			? (msg: string) => ctx.getLogger()?.debug?.(msg)
 			: undefined;
 
 		// Lazy cleanup on each request
@@ -271,7 +282,7 @@ export function createSignaling(options: SignalingOptions = {}): Demino {
 				};
 				room.peers.set(peerId, peerConnection);
 
-				log?.(`Peer joined: ${peerId} in room: ${roomId}`);
+				log?.(`(${roomId}) Peer joined: "${peerId}"`);
 
 				// Send connected event with list of existing peers
 				controller.enqueue(
@@ -312,7 +323,7 @@ export function createSignaling(options: SignalingOptions = {}): Demino {
 				if (peer) {
 					room.peers.delete(peerId);
 
-					log?.(`Peer left: ${peerId} from room: ${roomId}`);
+					log?.(`(${roomId}) Peer left: "${peerId}"`);
 
 					// Notify other peers
 					notifyPeers(room, "peer-left", { peerId });
@@ -346,7 +357,7 @@ export function createSignaling(options: SignalingOptions = {}): Demino {
 
 		// Create debug logger from context
 		const log: DebugLogger | undefined = opts.debug
-			? (msg: string) => ctx.getLogger()?.debug?.(`[signaling] ${msg}`)
+			? (msg: string) => ctx.getLogger()?.debug?.(msg)
 			: undefined;
 
 		// Lazy cleanup on each request
@@ -385,10 +396,13 @@ export function createSignaling(options: SignalingOptions = {}): Demino {
 			return { error: "Missing or invalid 'to' field" };
 		}
 
-		if (!["offer", "answer", "candidate"].includes(body.type)) {
+		const known = ["offer", "answer", "candidate"];
+		if (!known.includes(body.type)) {
 			ctx.status = 400;
 			return {
-				error: "Invalid signal type. Must be 'offer', 'answer', or 'candidate'",
+				error: `Invalid signal type. Must be one of: ${known.join(
+					", "
+				)}`,
 			};
 		}
 
@@ -419,7 +433,7 @@ export function createSignaling(options: SignalingOptions = {}): Demino {
 		}
 
 		log?.(
-			`Signal sent: ${body.type} from ${peerId} to ${body.to} in room ${roomId}`
+			`(${roomId}) Signal "${body.type}": "${peerId}" --> "${body.to}"`
 		);
 
 		return { ok: true };
@@ -433,7 +447,7 @@ export function createSignaling(options: SignalingOptions = {}): Demino {
 
 		// Create debug logger from context
 		const log: DebugLogger | undefined = opts.debug
-			? (msg: string) => ctx.getLogger()?.debug?.(`[signaling] ${msg}`)
+			? (msg: string) => ctx.getLogger()?.debug?.(msg)
 			: undefined;
 
 		// Lazy cleanup on each request
@@ -444,7 +458,7 @@ export function createSignaling(options: SignalingOptions = {}): Demino {
 			return { roomId, peers: [] };
 		}
 
-		log?.(`Room info requested: ${roomId} (${room.peers.size} peers)`);
+		log?.(`Room info requested: "${roomId}" (${room.peers.size} peers)`);
 
 		return {
 			roomId,

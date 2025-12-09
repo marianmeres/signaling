@@ -51,11 +51,12 @@ const signaling = createSignaling(options?: SignalingOptions): Demino;
 
 ```ts
 interface SignalingOptions {
-  mountPath?: string;    // Route prefix (default: "/signal")
-  maxRoomAge?: number;   // Room cleanup timeout in ms (default: 300000 = 5 min)
-  maxPeerAge?: number;   // Peer cleanup timeout in ms (default: 120000 = 2 min)
-  cors?: boolean;        // Enable CORS headers (default: true)
-  debug?: boolean;       // Enable debug logging (default: false)
+  mountPath?: string;         // Route prefix (default: "/signal")
+  maxRoomAge?: number;        // Room cleanup timeout in ms (default: 300000 = 5 min)
+  maxPeerAge?: number;        // Peer cleanup timeout in ms (default: 120000 = 2 min)
+  cors?: boolean;             // Enable CORS headers (default: true)
+  debug?: boolean;            // Enable debug logging (default: false)
+  heartbeatInterval?: number; // SSE heartbeat interval in ms (default: 15000 = 15 sec, 0 to disable)
 }
 ```
 
@@ -247,6 +248,30 @@ pc.onicecandidate = ({ candidate }) => {
 await signaling.connect();
 ```
 
+### Bidirectional Audio
+
+When implementing bidirectional WebRTC audio, the **answerer** (callee) requires special transceiver handling. The key insight:
+
+- **Offerer**: Simply call `addTrack()` before creating the offer
+- **Answerer**: Must use `replaceTrack()` on the existing transceiver from the offer (identified by `mid !== null`), NOT `addTrack()`
+
+```ts
+// ANSWERER: After setRemoteDescription(offer)
+const transceivers = pc.getTransceivers();
+const audioTransceiver = transceivers.find(
+  (t) => t.mid !== null && t.receiver.track?.kind === "audio"
+);
+
+if (audioTransceiver) {
+  await audioTransceiver.sender.replaceTrack(localAudioTrack);
+  audioTransceiver.direction = "sendrecv";
+}
+
+const answer = await pc.createAnswer();
+```
+
+See the README "Troubleshooting: Bidirectional WebRTC Audio" section for detailed explanation and debugging tips.
+
 ## CLI Reference
 
 ```
@@ -280,7 +305,8 @@ export interface SignalingOptions {
   maxPeerAge?: number;
   cors?: boolean;
   debug?: boolean;
-  examplePath?: string;  // Path to example directory to serve at /example
+  examplePath?: string;       // Path to example directory to serve at /example
+  heartbeatInterval?: number; // SSE heartbeat interval in ms (default: 15000, 0 to disable)
 }
 ```
 

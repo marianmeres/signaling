@@ -3,7 +3,7 @@
  */
 import { WebRtcManager } from "https://esm.sh/@marianmeres/webrtc";
 import { createClog } from "https://esm.sh/@marianmeres/clog";
-import { SignalingClient } from "./negotiate.js";
+import { SignalingClient } from "./signaling.js";
 import { COLORS } from "./config.js";
 import { BeepAudio } from "./beep.js";
 
@@ -277,7 +277,9 @@ export class Peer {
 				(t) => t.receiver.track?.kind === "audio"
 			);
 			if (audioTransceiver && audioTransceiver.receiver.track) {
-				const remoteStream = new MediaStream([audioTransceiver.receiver.track]);
+				const remoteStream = new MediaStream([
+					audioTransceiver.receiver.track,
+				]);
 				this.onRemoteStream(remoteStream);
 			}
 		} else if (type === "candidate") {

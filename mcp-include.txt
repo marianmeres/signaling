@@ -1,0 +1,1 @@
+A WebRTC signaling server built with Demino that relays SDP offers/answers and ICE candidates between peers to establish direct peer-to-peer connections.

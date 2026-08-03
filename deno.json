@@ -9,7 +9,7 @@
     "test": "deno test -A",
     "test:watch": "deno test -A --watch",
     "server": "deno run -A src/server.ts --debug",
-    "release": "deno run -A jsr:@marianmeres/deno-release"
+    "release": "deno run -A jsr:@marianmeres/release"
   },
   "imports": {
     "@marianmeres/clog": "jsr:@marianmeres/clog@^3.5.0",

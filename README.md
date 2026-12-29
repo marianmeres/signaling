@@ -1,6 +1,6 @@
 # @marianmeres/signaling
 
-A simple WebRTC signaling server built with [Demino](https://jsr.io/@marianmeres/demino).
+A simple WebRTC signaling server built with [Demino](https://github.com/marianmeres/demino).
 
 ## What is a Signaling Server?
 
@@ -144,7 +144,7 @@ Options:
 ## Client Example (Browser)
 
 Here's how to use the signaling server with
-[@marianmeres/webrtc](https://jsr.io/@marianmeres/webrtc):
+[@marianmeres/webrtc](https://github.com/marianmeres/webrtc):
 
 ```javascript
 import { WebRtcManager } from "@marianmeres/webrtc";
